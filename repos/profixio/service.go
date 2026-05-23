@@ -307,6 +307,7 @@ func (s Service) FetchMatch(ctx context.Context, tournamentSlug string, matchNum
 	if response.StatusCode != 200 {
 		if response.StatusCode == 404 {
 			log.Printf("match missing in profixio status=404 tournamentSlug=%s matchNumber=%s", tournamentSlug, matchNumber)
+			return s.checkAndDeleteRemovedMatch(ctx, tournamentSlug, matchNumber, tournamentID)
 		}
 		log.Printf("api request failed url=%s status=%d", apiURL, response.StatusCode)
 		return nil
@@ -329,6 +330,45 @@ func (s Service) FetchMatch(ctx context.Context, tournamentSlug string, matchNum
 		return err
 	}
 	log.Printf("fetch match stored tournamentSlug=%s matchNumber=%s", tournamentSlug, matchNumber)
+	return nil
+}
+
+func (s Service) isProfixioUp(tournamentID int) bool {
+	healthURL := fmt.Sprintf("https://%s/app/api/tournaments/%d/matches", s.ProfixioHost, tournamentID)
+	healthReq, err := http.NewRequest("GET", healthURL, nil)
+	if err != nil {
+		log.Printf("failed to create health check request url=%s err=%v", healthURL, err)
+		return false
+	}
+	healthReq.Header.Set("x-api-secret", os.Getenv("PROFIXIO_KEY"))
+	healthResp, err := (&http.Client{}).Do(healthReq)
+	if err != nil {
+		log.Printf("health check request failed url=%s err=%v", healthURL, err)
+		return false
+	}
+	healthResp.Body.Close()
+	up := healthResp.StatusCode >= 200 && healthResp.StatusCode < 300
+	log.Printf("profixio health check url=%s status=%d up=%v", healthURL, healthResp.StatusCode, up)
+	return up
+}
+
+func (s Service) deleteMatch(ctx context.Context, tournamentSlug string, matchNumber string) error {
+	log.Printf("delete match start tournamentSlug=%s matchNumber=%s", tournamentSlug, matchNumber)
+	_, err := s.Client.Collection("Tournaments").Doc(tournamentSlug).Collection("Matches").Doc(matchNumber).Delete(ctx)
+	if err != nil {
+		log.Printf("firestore delete match failed tournamentSlug=%s matchNumber=%s err=%v", tournamentSlug, matchNumber, err)
+		return err
+	}
+	log.Printf("deleted match from firestore tournamentSlug=%s matchNumber=%s", tournamentSlug, matchNumber)
+	return nil
+}
+
+func (s Service) checkAndDeleteRemovedMatch(ctx context.Context, tournamentSlug string, matchNumber string, tournamentID int) error {
+	if s.isProfixioUp(tournamentID) {
+		log.Printf("profixio is up, match removed from profixio, deleting from firestore tournamentSlug=%s matchNumber=%s", tournamentSlug, matchNumber)
+		return s.deleteMatch(ctx, tournamentSlug, matchNumber)
+	}
+	log.Printf("profixio appears to be down, skipping delete tournamentSlug=%s matchNumber=%s", tournamentSlug, matchNumber)
 	return nil
 }
 
