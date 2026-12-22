@@ -15,7 +15,10 @@ fi
 # Secrets are stored in osvb-scoreboard project
 gcloud config set project osvb-scoreboard
 
-SECRET_NAME="tournament-sync-firestore-credentials-${ENVIRONMENT}"
+SECRET_NAME="tournament-sync-firestore-credentials-dev"
+if [[ "$ENVIRONMENT" == "prod" ]]; then
+  SECRET_NAME="tournament-sync-credentials-scoreboard-prod"
+fi
 
 echo "Fetching $ENVIRONMENT credentials from secret: $SECRET_NAME"
 echo ""

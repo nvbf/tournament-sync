@@ -52,11 +52,12 @@ BUILD_SERVICE_ACCOUNT_NAME=tournament-sync-build \
 RUNTIME_SERVICE_ACCOUNT_NAME=tournament-sync-runtime \
 FIRESTORE_PROJECT_ID_ENV=osvb-scoreboard \
 PROFIXIO_HOST=https://replace-me.example.com \
-FIRESTORE_DATABASE_ID='(default)' \
+FIRESTORE_DATABASE_ID=scoreboard-prod \
 CORS_HOSTS='https://app.example.com,https://admin.example.com' \
 HOST_URL=https://api.example.com \
 FIRESTORE_CREDENTIAL_SECRET_DEV=tournament-sync-firestore-credentials-dev \
-FIRESTORE_CREDENTIAL_SECRET_PROD=tournament-sync-firestore-credentials-prod \
+FIRESTORE_CREDENTIAL_SECRET_BETA=tournament-sync-credentials-scoreboard-prod \
+FIRESTORE_CREDENTIAL_SECRET_PROD=tournament-sync-credentials-scoreboard-prod \
 APPROVER_PRINCIPAL=user:you@example.com \
 ./setup.sh
 ```
@@ -81,7 +82,7 @@ Runtime env behavior:
 - `FIRESTORE_CREDENTIAL_JSON` is injected from Secret Manager using `--set-secrets`.
 - Secret mapping by environment:
   - dev: `FIRESTORE_CREDENTIAL_SECRET_DEV`
-  - beta: `FIRESTORE_CREDENTIAL_SECRET_BETA` (defaults to dev secret)
+  - beta: `FIRESTORE_CREDENTIAL_SECRET_BETA` (same secret as prod)
   - prod: `FIRESTORE_CREDENTIAL_SECRET_PROD`
 - `PORT` is not set manually; Cloud Run provides it automatically.
 

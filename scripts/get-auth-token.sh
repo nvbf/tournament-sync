@@ -36,7 +36,11 @@ fi
 gcloud config set project osvb-scoreboard >/dev/null
 
 # Fetch service-account credentials JSON from Secret Manager.
-FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --secret="tournament-sync-firestore-credentials-${ENVIRONMENT}")
+SECRET_NAME="tournament-sync-firestore-credentials-dev"
+if [[ "$ENVIRONMENT" == "prod" ]]; then
+  SECRET_NAME="tournament-sync-credentials-scoreboard-prod"
+fi
+FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --secret="$SECRET_NAME")
 PROJECT_ID=$(jq -r '.project_id' <<<"$FIRESTORE_CREDENTIAL_JSON")
 SERVICE_ACCOUNT_EMAIL=$(jq -r '.client_email' <<<"$FIRESTORE_CREDENTIAL_JSON")
 PRIVATE_KEY=$(jq -r '.private_key' <<<"$FIRESTORE_CREDENTIAL_JSON")
