@@ -136,3 +136,15 @@ tasks:
     vars:
       ENV: dev
     usage: "task get-auth-token ENV=dev  # or ENV=prod"
+
+  set-role:
+    desc: Set the role of an existing account (user, admin or owner), e.g. to appoint the first owner
+    silent: false
+    requires:
+      vars: [EMAIL, ROLE]
+    cmds:
+      - |
+        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --project=osvb-scoreboard --secret=tournament-sync-firestore-credentials-{{.ENV}})
+        go run ./cmd/set-role -email "{{.EMAIL}}" -role "{{.ROLE}}"
+    vars:
+      ENV: '{{.ENV | default "dev"}}'

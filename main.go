@@ -21,6 +21,7 @@ import (
 	matches "github.com/nvbf/tournament-sync/services/matches"
 	stats "github.com/nvbf/tournament-sync/services/stats"
 	sync "github.com/nvbf/tournament-sync/services/sync"
+	users "github.com/nvbf/tournament-sync/services/users"
 )
 
 func main() {
@@ -55,6 +56,8 @@ func main() {
 	matchesService := matches.NewMatchesService(firestoreClient, firebaseApp, profixioService)
 	statsService := stats.NewStatsService(firestoreClient, firebaseApp)
 
+	usersService := users.NewUsersService(users.NewStore(firebaseApp))
+
 	config := cors.DefaultConfig()
 	config.AllowOrigins = strings.Split(allowOrigins, ",")
 	config.AllowCredentials = true
@@ -75,6 +78,11 @@ func main() {
 
 	admin.NewHTTPHandler(admin.HTTPOptions{
 		Service: adminService,
+		Router:  adminRouter,
+	})
+
+	users.NewHTTPHandler(users.HTTPOptions{
+		Service: usersService,
 		Router:  adminRouter,
 	})
 
