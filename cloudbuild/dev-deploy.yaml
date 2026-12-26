@@ -43,7 +43,7 @@ substitutions:
   _FIRESTORE_DATABASE_ID: development
   _CORS_HOSTS: http://localhost:5173,https://osvb-scoreboard-dev.web.app
   _HOST_URL: https://osvb-scoreboard-dev.web.app
-  _FIRESTORE_CREDENTIAL_SECRET: tournament-sync-firestore-credentials-dev
+  _FIRESTORE_CREDENTIAL_SECRET: tournament-sync-credentials-dev
   _PROFIXIO_KEY_SECRET: tournament-sync-profixio-key
   _RESEND_KEY_SECRET: tournament-sync-resend-key
 

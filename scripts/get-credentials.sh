@@ -1,21 +1,21 @@
 #!/bin/bash
 
 # Get Firebase/Firestore credentials from Google Secret Manager
-# Usage: ./scripts/get-credentials.sh [dev|prod]
+# Usage: ./scripts/get-credentials.sh [dev|beta|prod]
 
 set -euo pipefail
 
 ENVIRONMENT=${1:-dev}
 
-if [ "$ENVIRONMENT" != "dev" ] && [ "$ENVIRONMENT" != "prod" ]; then
-  echo "Usage: $0 [dev|prod]"
+if [ "$ENVIRONMENT" != "dev" ] && [ "$ENVIRONMENT" != "beta" ] && [ "$ENVIRONMENT" != "prod" ]; then
+  echo "Usage: $0 [dev|beta|prod]"
   exit 1
 fi
 
 # Secrets are stored in osvb-scoreboard project
 gcloud config set project osvb-scoreboard
 
-SECRET_NAME="tournament-sync-firestore-credentials-${ENVIRONMENT}"
+SECRET_NAME="tournament-sync-credentials-${ENVIRONMENT}"
 
 echo "Fetching $ENVIRONMENT credentials from secret: $SECRET_NAME"
 echo ""

@@ -65,7 +65,7 @@ tasks:
     cmds:
       - |
         gcloud config set project osvb-scoreboard
-        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --secret=tournament-sync-firestore-credentials-dev)
+        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --secret=tournament-sync-credentials-dev)
         export PROFIXIO_KEY=$(gcloud secrets versions access latest --secret=tournament-sync-profixio-key)
         export RESEND_KEY=$(gcloud secrets versions access latest --secret=tournament-sync-resend-key)
         go run main.go
@@ -84,15 +84,15 @@ tasks:
     cmds:
       - |
         gcloud config set project osvb-scoreboard
-        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --secret=tournament-sync-firestore-credentials-prod)
+        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --secret=tournament-sync-credentials-prod)
         export PROFIXIO_KEY=$(gcloud secrets versions access latest --secret=tournament-sync-profixio-key)
         export RESEND_KEY=$(gcloud secrets versions access latest --secret=tournament-sync-resend-key)
         go run main.go
     env:
       PORT: 8080
       GIN_MODE: release
-      FIRESTORE_PROJECT_ID: "scoreboard-sandbox-fc7ac"
-      FIRESTORE_DATABASE_ID: "(default)"
+      FIRESTORE_PROJECT_ID: "osvb-scoreboard"
+      FIRESTORE_DATABASE_ID: "scoreboard-prod"
       PROFIXIO_HOST: "www.profixio.com"
       CORS_HOSTS: "localhost:3000,localhost:8080"
       HOST_URL: "http://localhost:8080"
@@ -157,7 +157,7 @@ tasks:
       vars: [EMAIL, ROLE]
     cmds:
       - |
-        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --project=osvb-scoreboard --secret=tournament-sync-firestore-credentials-{{.ENV}})
+        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --project=osvb-scoreboard --secret=tournament-sync-credentials-{{.ENV}})
         go run ./cmd/set-role -email "{{.EMAIL}}" -role "{{.ROLE}}"
     vars:
       ENV: '{{.ENV | default "dev"}}'

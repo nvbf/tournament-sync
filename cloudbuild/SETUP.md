@@ -52,11 +52,12 @@ BUILD_SERVICE_ACCOUNT_NAME=tournament-sync-build \
 RUNTIME_SERVICE_ACCOUNT_NAME=tournament-sync-runtime \
 FIRESTORE_PROJECT_ID_ENV=osvb-scoreboard \
 PROFIXIO_HOST=https://replace-me.example.com \
-FIRESTORE_DATABASE_ID='(default)' \
+FIRESTORE_DATABASE_ID=scoreboard-prod \
 CORS_HOSTS='https://app.example.com,https://admin.example.com' \
 HOST_URL=https://api.example.com \
-FIRESTORE_CREDENTIAL_SECRET_DEV=tournament-sync-firestore-credentials-dev \
-FIRESTORE_CREDENTIAL_SECRET_PROD=tournament-sync-firestore-credentials-prod \
+FIRESTORE_CREDENTIAL_SECRET_DEV=tournament-sync-credentials-dev \
+FIRESTORE_CREDENTIAL_SECRET_BETA=tournament-sync-credentials-beta \
+FIRESTORE_CREDENTIAL_SECRET_PROD=tournament-sync-credentials-prod \
 APPROVER_PRINCIPAL=user:you@example.com \
 ./setup.sh
 ```
@@ -81,9 +82,25 @@ Runtime env behavior:
 - `FIRESTORE_CREDENTIAL_JSON` is injected from Secret Manager using `--set-secrets`.
 - Secret mapping by environment:
   - dev: `FIRESTORE_CREDENTIAL_SECRET_DEV`
-  - beta: `FIRESTORE_CREDENTIAL_SECRET_BETA` (defaults to dev secret)
+  - beta: `FIRESTORE_CREDENTIAL_SECRET_BETA`
   - prod: `FIRESTORE_CREDENTIAL_SECRET_PROD`
 - `PORT` is not set manually; Cloud Run provides it automatically.
+
+## Firebase service accounts
+
+Each environment has its own service account, which can only use its own Firestore database:
+
+| Environment | Service account project | Database | Secret |
+|---|---|---|---|
+| dev | scoreboard-sandbox-fc7ac | development | tournament-sync-credentials-dev |
+| beta | osvb-scoreboard | scoreboard-prod | tournament-sync-credentials-beta |
+| prod | osvb-scoreboard | scoreboard-prod | tournament-sync-credentials-prod |
+
+Create the account and its secret before deploying an environment:
+
+```bash
+./scripts/create-service-account.sh dev   # or beta, prod
+```
 
 ## Variables used in this setup
 

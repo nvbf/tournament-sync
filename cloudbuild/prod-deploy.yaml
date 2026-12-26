@@ -29,12 +29,12 @@ substitutions:
   _RUN_REGION: europe-west1
   _SERVICE_NAME: tournament-sync-prod
   _RUNTIME_SERVICE_ACCOUNT: replace-me@project.iam.gserviceaccount.com
-  _FIRESTORE_PROJECT_ID: scoreboard-sandbox-fc7ac
+  _FIRESTORE_PROJECT_ID: osvb-scoreboard
   _PROFIXIO_HOST: www.profixio.com
-  _FIRESTORE_DATABASE_ID: (default)
+  _FIRESTORE_DATABASE_ID: scoreboard-prod
   _CORS_HOSTS: https://live.osvb.no,https://nt.osvb.no,https://osvb-scoreboard.web.app
   _HOST_URL: https://live.osvb.no
-  _FIRESTORE_CREDENTIAL_SECRET: tournament-sync-firestore-credentials-prod
+  _FIRESTORE_CREDENTIAL_SECRET: tournament-sync-credentials-prod
   _PROFIXIO_KEY_SECRET: tournament-sync-profixio-key
   _RESEND_KEY_SECRET: tournament-sync-resend-key
 
