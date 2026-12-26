@@ -33,3 +33,4 @@ task set-role EMAIL=someone@example.com ROLE=owner  # add ENV=prod for beta and 
 
 The service account in `FIRESTORE_CREDENTIAL_JSON` needs the
 `roles/firebaseauth.admin` role to list users and change roles.
+`scripts/create-service-account.sh` sets this up, see cloudbuild/SETUP.md.

@@ -65,7 +65,7 @@ tasks:
     cmds:
       - |
         gcloud config set project osvb-scoreboard
-        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --secret=tournament-sync-firestore-credentials-dev)
+        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --secret=tournament-sync-credentials-dev)
         export PROFIXIO_KEY=$(gcloud secrets versions access latest --secret=tournament-sync-profixio-key)
         export RESEND_KEY=$(gcloud secrets versions access latest --secret=tournament-sync-resend-key)
         go run main.go
@@ -84,7 +84,7 @@ tasks:
     cmds:
       - |
         gcloud config set project osvb-scoreboard
-        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --secret=tournament-sync-credentials-scoreboard-prod)
+        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --secret=tournament-sync-credentials-prod)
         export PROFIXIO_KEY=$(gcloud secrets versions access latest --secret=tournament-sync-profixio-key)
         export RESEND_KEY=$(gcloud secrets versions access latest --secret=tournament-sync-resend-key)
         go run main.go
@@ -157,8 +157,7 @@ tasks:
       vars: [EMAIL, ROLE]
     cmds:
       - |
-        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --project=osvb-scoreboard --secret={{.SECRET}})
+        export FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --project=osvb-scoreboard --secret=tournament-sync-credentials-{{.ENV}})
         go run ./cmd/set-role -email "{{.EMAIL}}" -role "{{.ROLE}}"
     vars:
       ENV: '{{.ENV | default "dev"}}'
-      SECRET: '{{if eq .ENV "prod"}}tournament-sync-credentials-scoreboard-prod{{else}}tournament-sync-firestore-credentials-{{.ENV}}{{end}}'

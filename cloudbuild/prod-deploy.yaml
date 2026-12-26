@@ -34,7 +34,7 @@ substitutions:
   _FIRESTORE_DATABASE_ID: scoreboard-prod
   _CORS_HOSTS: https://live.osvb.no,https://nt.osvb.no,https://osvb-scoreboard.web.app
   _HOST_URL: https://live.osvb.no
-  _FIRESTORE_CREDENTIAL_SECRET: tournament-sync-credentials-scoreboard-prod
+  _FIRESTORE_CREDENTIAL_SECRET: tournament-sync-credentials-prod
   _PROFIXIO_KEY_SECRET: tournament-sync-profixio-key
   _RESEND_KEY_SECRET: tournament-sync-resend-key
 

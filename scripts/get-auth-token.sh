@@ -1,14 +1,14 @@
 #!/bin/bash
 
 # Print a Firebase ID token for API testing.
-# Usage: ./scripts/get-auth-token.sh [dev|prod]
+# Usage: ./scripts/get-auth-token.sh [dev|beta|prod]
 
 set -euo pipefail
 
 ENVIRONMENT=${1:-dev}
 
-if [[ "$ENVIRONMENT" != "dev" && "$ENVIRONMENT" != "prod" ]]; then
-  echo "Usage: $0 [dev|prod]" >&2
+if [[ "$ENVIRONMENT" != "dev" && "$ENVIRONMENT" != "beta" && "$ENVIRONMENT" != "prod" ]]; then
+  echo "Usage: $0 [dev|beta|prod]" >&2
   exit 1
 fi
 
@@ -36,10 +36,7 @@ fi
 gcloud config set project osvb-scoreboard >/dev/null
 
 # Fetch service-account credentials JSON from Secret Manager.
-SECRET_NAME="tournament-sync-firestore-credentials-dev"
-if [[ "$ENVIRONMENT" == "prod" ]]; then
-  SECRET_NAME="tournament-sync-credentials-scoreboard-prod"
-fi
+SECRET_NAME="tournament-sync-credentials-${ENVIRONMENT}"
 FIRESTORE_CREDENTIAL_JSON=$(gcloud secrets versions access latest --secret="$SECRET_NAME")
 PROJECT_ID=$(jq -r '.project_id' <<<"$FIRESTORE_CREDENTIAL_JSON")
 SERVICE_ACCOUNT_EMAIL=$(jq -r '.client_email' <<<"$FIRESTORE_CREDENTIAL_JSON")
