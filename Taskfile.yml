@@ -137,6 +137,19 @@ tasks:
       ENV: dev
     usage: "task get-auth-token ENV=dev  # or ENV=prod"
 
+  plan:
+      desc: Plan the Terraform scripts for the specified $ENV
+      silent: true
+      cmds:
+        - ./scripts/terraform.sh -e "${ENV}" plan -lock=false --refresh=false {{.CLI_ARGS}}
+
+  apply:
+    desc: Apply the Terraform scripts for the specified $ENV
+    silent: true
+    cmds:
+      - task: verify-env
+      - ./scripts/terraform.sh -e "${ENV}" apply {{.CLI_ARGS}}
+
   set-role:
     desc: Set the role of an existing account (user, admin or owner), e.g. to appoint the first owner
     silent: false
